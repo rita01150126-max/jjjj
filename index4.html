@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日文第二課：完整學習模式</title>
+    <style>
+        :root { --primary: #27ae60; --bg: #fdfdfd; --card-bg: #ffffff; --accent: #d35400; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: var(--bg); padding: 20px; text-align: center; color: #333; line-height: 1.6; }
+        .controls { margin-bottom: 30px; position: sticky; top: 10px; z-index: 100; }
+        button.toggle-btn { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 30px; cursor: pointer; font-size: 16px; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3); }
+        
+        .section-container { max-width: 1000px; margin: 0 auto; text-align: left; }
+        .section-title { border-left: 6px solid var(--primary); padding: 8px 15px; margin: 40px 0 20px; color: #2c3e50; font-size: 1.5rem; background: #ebf5ee; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 15px; }
+        .card { 
+            background: var(--card-bg); border-radius: 12px; padding: 15px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s;
+            border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .card.playing { background-color: #e8f5e9; border-color: #27ae60; }
+
+        .sentence-list { display: flex; flex-direction: column; gap: 12px; }
+        .sentence-card { 
+            background: white; padding: 18px 20px; border-radius: 10px; 
+            cursor: pointer; border-left: 4px solid #ddd; transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .sentence-card:hover { background: #f1f9f4; border-left-color: var(--primary); }
+        
+        ruby { font-size: 1.4rem; font-weight: bold; }
+        rt { font-size: 0.75rem; font-weight: normal; color: #27ae60; }
+        
+        .romaji { font-size: 0.85rem; color: #888; display: block; margin: 4px 0; font-style: italic; font-family: Georgia, serif; }
+        .zh { font-size: 0.95rem; color: #555; background: #f1f1f1; padding: 2px 10px; border-radius: 4px; display: inline-block; margin-top: 5px; transition: 0.3s; }
+        .speaker { font-weight: bold; color: var(--accent); margin-right: 5px; font-size: 1.1rem; }
+
+        .hide-zh .zh { color: transparent !important; background: #ddd !important; }
+        .hide-zh .zh:hover { color: #555 !important; background: #f1f1f1 !important; }
+    </style>
+</head>
+<body class="hide-zh">
+
+    <h1>🇯🇵 日文第二課：完整版學習網頁</h1>
+    <div class="controls">
+        <button class="toggle-btn" onclick="document.body.classList.toggle('hide-zh')">切換：測驗模式 (隱藏/顯示中文)</button>
+    </div>
+
+    <div class="section-container" id="main-content"></div>
+
+    <script>
+        const vocabData = [
+            { category: "1. 指示代名詞 (IMG_4578)", words: [
+                { k: "此れ", j: "これ", r: "kore", z: "這 (個)" },
+                { k: "其れ", j: "それ", r: "sore", z: "那 (個)" },
+                { k: "彼れ", j: "あれ", r: "are", z: "那 (個)" },
+                { k: "何れ", j: "どれ", r: "dore", z: "哪一個" },
+                { k: "此の", j: "この", r: "kono", z: "這個~ (接名詞)" },
+                { k: "其の", j: "その", r: "sono", z: "那個~ (接名詞)" },
+                { k: "あの", j: "あの", r: "ano", z: "那個~ (接名詞)" },
+                { k: "どの", j: "どの", r: "dono", z: "哪個~ (接名詞)" }
+            ]},
+            { category: "2. 文具與書籍用品 (IMG_4578)", words: [
+                { k: "鉛筆", j: "えんぴつ", r: "enpitsu", z: "鉛筆" },
+                { k: "ボールペン", j: "ぼーるぺん", r: "bōrupen", z: "原子筆" },
+                { k: "辞書", j: "じしょ", r: "jisho", z: "辭典" },
+                { k: "ノート", j: "のーと", r: "nōto", z: "筆記本" },
+                { k: "本", j: "ほん", r: "hon", z: "書" },
+                { k: "教科書", j: "きょうかしょ", r: "kyōkasho", z: "教科書" },
+                { k: "新聞", j: "しんぶん", r: "shinbun", z: "報紙" },
+                { k: "雑誌", j: "ざっし", r: "zasshi", z: "雜誌" },
+                { k: "鞄", j: "かばん", r: "kaban", z: "皮包/書包" }
+            ]},
+            { category: "3. 生活用品 (IMG_4578, 4579)", words: [
+                { k: "帽子", j: "ぼうし", r: "bōshi", z: "帽子" },
+                { k: "傘", j: "かさ", r: "kasa", z: "傘" },
+                { k: "灰皿", j: "はいざら", r: "haizara", z: "煙灰缸" },
+                { k: "時計", j: "とけい", r: "tokei", z: "鐘/錶" },
+                { k: "机", j: "つくえ", r: "tsukue", z: "桌子" },
+                { k: "鍵", j: "かぎ", r: "kagi", z: "鑰匙" },
+                { k: "鋏", j: "はさみ", r: "hasami", z: "剪刀" },
+                { k: "眼鏡", j: "めがね", r: "megane", z: "眼鏡" },
+                { k: "ライター", j: "らいたー", r: "raitā", z: "打火機" }
+            ]},
+            { category: "4. 科技產品與交通 (IMG_4579)", words: [
+                { k: "携帯電話", j: "けいたいでんわ", r: "keitai denwa", z: "行動電話" },
+                { k: "スマートフォン", j: "すまーとふぉん", r: "sumātofon", z: "智慧型手機" },
+                { k: "デジタルカメラ", j: "でじかめ", r: "dejikame", z: "數位相機" },
+                { k: "タブレット", j: "たぶれっと", r: "taburetto", z: "平板電腦" },
+                { k: "カメラ", j: "かめら", r: "kamera", z: "照相機" },
+                { k: "ラジオ", j: "らじお", r: "rajio", z: "收音機" },
+                { k: "ビデオカメラ", j: "びでおかめら", r: "bideo kamera", z: "攝影機" },
+                { k: "自動車", j: "じどうしゃ", r: "jidōsha", z: "汽車" }
+            ]},
+            { category: "5. 寒暄與應答 (IMG_4579)", words: [
+                { k: "違います", j: "ちがいます", r: "chigaimasu", z: "不/不對" },
+                { k: "そうですか", j: "そうですか", r: "sō desu ka", z: "是嗎" },
+                { k: "すみません", j: "すみません", r: "sumimasen", z: "對不起/不好意思" },
+                { k: "有難う", j: "ありがとう", r: "arigatō", z: "謝謝" }
+            ]}
+        ];
+
+        const patternData = [
+            { category: "6. 核心句型練習 (IMG_4580)", sentences: [
+                { j: "これは 教科書です。", r: "Kore wa kyōkasho desu", z: "這是教科書。" },
+                { j: "それは わたしの スマートフォンです。", r: "Sore wa watashi no sumātofon desu", z: "那是我的智慧型手機。" },
+                { j: "これは 鉛筆ですか、ボールペンですか。", r: "Kore wa enpitsu desu ka, bōrupen desu ka", z: "這是鉛筆，還是原子筆？" },
+                { j: "林さんの デジカメは これですか。", r: "Rin-san no dejikame wa kore desu ka", z: "林先生的數位相機是這一個嗎？" },
+                { j: "その タブレットは だれのですか。", r: "Sono taburetto wa dare no desu ka", z: "那台平板電腦是誰的？" }
+            ]},
+            { category: "7. 課文對話練習 (IMG_4581)", sentences: [
+                { s: "中村先生", j: "王さん、これは 何ですか。", r: "Ō-san, kore wa nan desu ka", z: "王同學，這是什麼？" },
+                { s: "王", j: "それは 鉛筆です。", r: "Sore wa enpitsu desu", z: "那是鉛筆。" },
+                { s: "中村先生", j: "それも 鉛筆ですか。", r: "Sore mo enpitsu desu ka", z: "那也是鉛筆嗎？" },
+                { s: "王", j: "はい、これも 鉛筆です。", r: "Hai, kore mo enpitsu desu", z: "是的，這也是鉛筆。" },
+                { s: "中村先生", j: "あれは 何ですか。", r: "Are wa nan desu ka", z: "那(遠處)是什麼？" },
+                { s: "王", j: "あれは 地図です。", r: "Are wa chizu desu", z: "那是地圖。" },
+                { s: "中村先生", j: "あれは 日本の 地図ですか。", r: "Are wa Nihon no chizu desu ka", z: "那是日本的地圖嗎？" },
+                { s: "王", j: "いいえ、あれは 日本の 地圖では ありません。台湾の 地図です。", r: "Iie, are wa Nihon no chizu dewa arimasen. Taiwan no chizu desu", z: "不，那不是日本的地圖。是台灣的地圖。" }
+            ]}
+        ];
+
+        function speak(text, el) {
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'ja-JP';
+            msg.rate = 0.85;
+            el.classList.add('playing');
+            msg.onend = () => el.classList.remove('playing');
+            window.speechSynthesis.speak(msg);
+        }
+
+        const container = document.getElementById('main-content');
+
+        vocabData.forEach(sec => {
+            container.innerHTML += `<h2 class="section-title">${sec.category}</h2>`;
+            let grid = `<div class="grid">`;
+            sec.words.forEach(w => {
+                grid += `<div class="card" onclick="speak('${w.j}', this)">
+                    <ruby>${w.k}<rt>${w.j}</rt></ruby>
+                    <span class="romaji">${w.r}</span>
+                    <span class="zh">${w.z}</span>
+                </div>`;
+            });
+            container.innerHTML += grid + `</div>`;
+        });
+
+        patternData.forEach(sec => {
+            container.innerHTML += `<h2 class="section-title">${sec.category}</h2>`;
+            let list = `<div class="sentence-list">`;
+            sec.sentences.forEach(s => {
+                list += `<div class="sentence-card" onclick="speak('${s.j}', this)">
+                    ${s.s ? `<span class="speaker">${s.s}：</span>` : ''}
+                    <span style="font-size:1.3rem; font-weight:bold;">${s.j}</span>
+                    <span class="romaji">${s.r}</span>
+                    <div class="zh">${s.z}</div>
+                </div>`;
+            });
+            container.innerHTML += list + `</div>`;
+        });
+    </script>
+</body>
+</html>
